@@ -1,6 +1,8 @@
 package com.example.spotify_activity.view
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,14 +35,45 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.example.spotify_activity.repo.UserRepoImpl
+import com.example.spotify_activity.viewmodel.UserViewModel
 
 class ForgotPassword : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val activity = this
         setContent {
-            ForgotPasswordBody()
+            val userViewModel = remember { UserViewModel(UserRepoImpl()) }
+            var isLoading by remember { mutableStateOf(false) }
+            var message by remember { mutableStateOf<String?>(null) }
+            var isError by remember { mutableStateOf(false) }
+
+            ForgotPasswordBody(
+                onSendClick = { email ->
+                    isLoading = true
+                    message = null
+                    userViewModel.forgotPassword(email) { success, msg ->
+                        isLoading = false
+                        isError = !success
+                        message = msg
+                        Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
+                        if (success) {
+                            val intent = Intent(activity, Loginactivity::class.java)
+                            activity.startActivity(intent)
+                            activity.finish()
+                        }
+                    }
+                },
+                onBackToLoginClick = {
+                    val intent = Intent(activity, Loginactivity::class.java)
+                    activity.startActivity(intent)
+                    activity.finish()
+                },
+                isLoading = isLoading,
+                message = message,
+                isError = isError
+            )
         }
     }
 }
@@ -51,7 +83,7 @@ fun ForgotPasswordBody(
     onSendClick: (email: String) -> Unit = {},
     onBackToLoginClick: () -> Unit = {},
     isLoading: Boolean = false,
-    message: String? = null,        // success / failure text coming from your ViewModel or callback
+    message: String? = null,
     isError: Boolean = false
 ) {
     var email by remember { mutableStateOf("") }
@@ -61,7 +93,7 @@ fun ForgotPasswordBody(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 24.dp),
+            .padding(vertical = 24.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -77,7 +109,7 @@ fun ForgotPasswordBody(
             text = "Enter the email linked to your account and we'll send you a link to reset your password.",
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 28.dp)
+            modifier = Modifier.padding(horizontal = 8.dp)
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -98,10 +130,8 @@ fun ForgotPasswordBody(
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
         )
 
-        // Validation error (local) or result message (from outside)
         val shownText = localError ?: message
         val shownIsError = localError != null || isError
         shownText?.let {
@@ -110,8 +140,7 @@ fun ForgotPasswordBody(
                 text = it,
                 color = if (shownIsError) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 20.dp)
+                textAlign = TextAlign.Center
             )
         }
 
@@ -130,7 +159,6 @@ fun ForgotPasswordBody(
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
                 .height(52.dp)
         ) {
             Text(if (isLoading) "Sending..." else "Send Reset Link", fontSize = 16.sp)
@@ -142,11 +170,10 @@ fun ForgotPasswordBody(
             Text("Back to Login")
         }
     }
-
 }
 
-@Preview (showBackground = true)
+@Preview(showBackground = true)
 @Composable
-fun ForgotPasswordPreview(){
+fun ForgotPasswordPreview() {
     ForgotPasswordBody()
 }

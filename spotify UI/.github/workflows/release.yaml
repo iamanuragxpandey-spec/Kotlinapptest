@@ -1,0 +1,30 @@
+name: Build Unsigned APK
+on:
+  push:
+    branches:
+      - main # Triggers when you push to msin branch
+
+
+
+
+
+
+#    tags: ["v*"]
+#  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v3
+        with:
+          java-version: "17"
+      - run: chmod +x gradlew && ./gradlew assembleRelease
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/release/app-release-unsigned.apk

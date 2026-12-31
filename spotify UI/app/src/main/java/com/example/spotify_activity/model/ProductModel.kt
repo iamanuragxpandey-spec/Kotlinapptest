@@ -1,17 +1,21 @@
 package com.example.spotify_activity.model
 
 data class ProductModel(
-    val id: String ="",
-    val name : String ="",
-    val description : String="",
-    val price : Int = 0
-)
-{
-    fun toMap(): Map<String,Any?>{
+    var productId: String = "",
+    var productName: String = "",
+    var price: Double = 0.0,
+    var description: String = "",
+    var categoryId: String = "",
+    var imageUrl: String = ""
+) {
+    fun toMap(): Map<String, Any?> {
         return mapOf(
-            "name" to name,
+            "productId" to productId,
+            "productName" to productName,
+            "price" to price,
             "description" to description,
-            "price" to price
+            "categoryId" to categoryId,
+            "imageUrl" to imageUrl
         )
     }
 }
